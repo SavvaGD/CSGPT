@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSGPT - Create Sites GPT</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --primary-dark: #3a56d4;
+            --secondary: #7209b7;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --gray: #6c757d;
+            --light-gray: #e9ecef;
+            --success: #4cc9f0;
+            --danger: #f72585;
+            --border-radius: 8px;
+            --shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            --transition: all 0.3s ease;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7ff;
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+            width: 100%;
+        }
+        
+        /* Header */
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: var(--shadow);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo i {
+            font-size: 2rem;
+        }
+        
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .logo span {
+            color: var(--success);
+        }
+        
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+        
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+            padding: 0.5rem 0;
+            position: relative;
+        }
+        
+        nav a:hover {
+            color: var(--success);
+        }
+        
+        nav a.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background-color: var(--success);
+            border-radius: 3px;
+        }
+        
+        /* Main Layout */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 2rem 0;
+            gap: 2rem;
+        }
+        
+        /* Chat Panel */
+        .chat-panel {
+            flex: 1;
+            max-width: 400px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .chat-header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.2rem;
+            text-align: center;
+        }
+        
+        .chat-header h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.2rem;
+        }
+        
+        .message {
+            padding: 1rem;
+            border-radius: var(--border-radius);
+            max-width: 85%;
+            line-height: 1.5;
+        }
+        
+        .message.user {
+            background-color: var(--light-gray);
+            align-self: flex-end;
+            border-bottom-right-radius: 5px;
+        }
+        
+        .message.assistant {
+            background-color: #e3f2fd;
+            align-self: flex-start;
+            border-bottom-left-radius: 5px;
+        }
+        
+        .message.system {
+            background-color: #fff8e1;
+            align-self: center;
+            max-width: 95%;
+            font-style: italic;
+            text-align: center;
+            font-size: 0.9rem;
+        }
+        
+        .chat-input {
+            padding: 1.2rem;
+            border-top: 1px solid var(--light-gray);
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input textarea {
+            flex: 1;
+            padding: 0.8rem;
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            resize: none;
+            height: 60px;
+            font-size: 1rem;
+        }
+        
+        .chat-input button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: var(--border-radius);
+            padding: 0 1.5rem;
+            cursor: pointer;
+            transition: var(--transition);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .chat-input button:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        /* Preview Panel */
+        .preview-panel {
+            flex: 2;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .preview-header {
+            background-color: var(--light-gray);
+            padding: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .preview-header h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .preview-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .preview-actions button {
+            padding: 0.5rem 1rem;
+            border-radius: var(--border-radius);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-primary {
+            background-color: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: var(--primary-dark);
+        }
+        
+        .btn-secondary {
+            background-color: var(--light-gray);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #dde1e5;
+        }
+        
+        .website-preview {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+            border-bottom: 1px solid var(--light-gray);
+        }
+        
+        .website-frame {
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            background: white;
+            min-height: 500px;
+        }
+        
+        /* Templates Panel */
+        .templates-panel {
+            flex: 1;
+            max-width: 300px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        .templates-header {
+            background-color: var(--light-gray);
+            padding: 1.2rem;
+            text-align: center;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .templates-header h2 {
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .templates-list {
+            flex: 1;
+            padding: 1.5rem;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.2rem;
+        }
+        
+        .template-item {
+            border: 1px solid var(--light-gray);
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        
+        .template-item:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+        
+        .template-preview {
+            height: 120px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gray);
+            font-size: 2rem;
+        }
+        
+        .template-info {
+            padding: 1rem;
+            text-align: center;
+        }
+        
+        .template-info h3 {
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .template-info p {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--dark);
+            color: white;
+            padding: 2rem 0;
+            margin-top: 2rem;
+        }
+        
+        .footer-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .footer-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .footer-logo h3 {
+            font-size: 1.4rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            gap: 2rem;
+        }
+        
+        .footer-links a {
+            color: #ddd;
+            text-decoration: none;
+            transition: var(--transition);
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .chat-panel, .templates-panel {
+                max-width: 100%;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header-content, .footer-content {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            
+            nav ul {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+            
+            .preview-header {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .footer-links {
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+        }
+        
+        /* Loading spinner */
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(0, 0, 0, 0.1);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s ease-in-out infinite;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Code editor styling */
+        .code-editor {
+            display: none;
+            padding: 1rem;
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            border-radius: var(--border-radius);
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            height: 300px;
+            overflow-y: auto;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-magic"></i>
+                <h1>CS<span>GPT</span></h1>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Конструктор</a></li>
+                    <li><a href="#">Шаблоны</a></li>
+                    <li><a href="#">Мои сайты</a></li>
+                    <li><a href="#">О проекте</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container main-content">
+        <!-- Chat Panel -->
+        <section class="chat-panel">
+            <div class="chat-header">
+                <h2><i class="fas fa-robot"></i> Ассистент CSGPT</h2>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <div class="message system">
+                    Привет! Я ваш помощник по созданию сайтов. Просто опишите, какой сайт вы хотите создать, и я помогу вам его разработать. Вы можете просить добавить элементы, изменить стили или структуру.
+                </div>
+                <div class="message assistant">
+                    Я готов помочь вам создать сайт. Например, вы можете сказать: "Создай landing page для кофейни" или "Сделай сайт-портфолио для фотографа".
+                </div>
+            </div>
+            <div class="chat-input">
+                <textarea id="userInput" placeholder="Опишите, какой сайт вы хотите создать..."></textarea>
+                <button id="sendButton">
+                    <span id="buttonText">Отправить</span>
+                    <i class="fas fa-paper-plane"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- Preview Panel -->
+        <section class="preview-panel">
+            <div class="preview-header">
+                <h2><i class="fas fa-eye"></i> Предпросмотр сайта</h2>
+                <div class="preview-actions">
+                    <button class="btn-secondary" id="viewCodeBtn">
+                        <i class="fas fa-code"></i> Код
+                    </button>
+                    <button class="btn-primary" id="publishBtn">
+                        <i class="fas fa-rocket"></i> Опубликовать
+                    </button>
+                </div>
+            </div>
+            <div class="website-preview">
+                <div class="website-frame" id="websiteFrame">
+                    <!-- Сгенерированный сайт будет отображаться здесь -->
+                    <div id="generatedWebsite">
+                        <div style="padding: 2rem; text-align: center; color: #666;">
+                            <i class="fas fa-globe" style="font-size: 3rem; margin-bottom: 1rem; color: #ccc;"></i>
+                            <h2 style="color: #4361ee; margin-bottom: 1rem;">Ваш сайт появится здесь</h2>
+                            <p>Опишите в чате справа, какой сайт вы хотите создать, и он будет сгенерирован здесь в реальном времени.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="code-editor" id="codeEditor">
+                    <!-- Код сгенерированного сайта будет отображаться здесь -->
+                    <pre id="generatedCode"></pre>
+                </div>
+            </div>
+        </section>
+
+        <!-- Templates Panel -->
+        <section class="templates-panel">
+            <div class="templates-header">
+                <h2><i class="fas fa-palette"></i> Шаблоны</h2>
+            </div>
+            <div class="templates-list">
+                <div class="template-item" data-template="landing">
+                    <div class="template-preview" style="background: linear-gradient(135deg, #4cc9f0, #4361ee);">
+                        <i class="fas fa-store"></i>
+                    </div>
+                    <div class="template-info">
+                        <h3>Landing Page</h3>
+                        <p>Одностраничный сайт для продукта или услуги</p>
+                    </div>
+                </div>
+                <div class="template-item" data-template="portfolio">
+                    <div class="template-preview" style="background: linear-gradient(135deg, #7209b7, #f72585);">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <div class="template-info">
+                        <h3>Портфолио</h3>
+                        <p>Сайт для демонстрации ваших работ</p>
+                    </div>
+                </div>
+                <div class="template-item" data-template="blog">
+                    <div class="template-preview" style="background: linear-gradient(135deg, #ff9e00, #ff5400);">
+                        <i class="fas fa-blog"></i>
+                    </div>
+                    <div class="template-info">
+                        <h3>Блог</h3>
+                        <p>Платформа для публикации статей</p>
+                    </div>
+                </div>
+                <div class="template-item" data-template="business">
+                    <div class="template-preview" style="background: linear-gradient(135deg, #2a9d8f, #264653);">
+                        <i class="fas fa-building"></i>
+                    </div>
+                    <div class="template-info">
+                        <h3>Бизнес-сайт</h3>
+                        <p>Корпоративный сайт для компании</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container footer-content">
+            <div class="footer-logo">
+                <i class="fas fa-magic"></i>
+                <h3>CS<span style="color: var(--success);">GPT</span></h3>
+            </div>
+            <div class="footer-links">
+                <a href="#">Политика конфиденциальности</a>
+                <a href="#">Условия использования</a>
+                <a href="#">Контакты</a>
+                <a href="#">Поддержка</a>
+            </div>
+            <div>
+                <p>&copy; 2023 CSGPT. Все права защищены.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // API ключ (в реальном приложении этот ключ должен храниться на сервере)
+        const API_KEY = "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";
+        
+        // Элементы DOM
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const buttonText = document.getElementById('buttonText');
+        const generatedWebsite = document.getElementById('generatedWebsite');
+        const generatedCode = document.getElementById('generatedCode');
+        const codeEditor = document.getElementById('codeEditor');
+        const viewCodeBtn = document.getElementById('viewCodeBtn');
+        const publishBtn = document.getElementById('publishBtn');
+        const templateItems = document.querySelectorAll('.template-item');
+        
+        // История диалога
+        let conversationHistory = [
+            {role: "system", content: "Ты помощник по созданию веб-сайтов. Ты должен генерировать HTML, CSS и JavaScript код для сайтов на основе запросов пользователя. Ты должен возвращать только валидный код без пояснений, кроме случаев, когда пользователь просит объяснений. Код должен быть полным, готовым к использованию. Если пользователь просит изменить существующий сайт, учитывай текущий код."}
+        ];
+        
+        // Текущий код сайта
+        let currentWebsiteCode = `
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мой сайт</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f5f7ff;
+            color: #333;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        header {
+            background: linear-gradient(135deg, #4361ee, #7209b7);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+        }
+        h1 {
+            margin: 0;
+            font-size: 2.5rem;
+        }
+        .intro {
+            text-align: center;
+            padding: 3rem 0;
+        }
+        .features {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin: 2rem 0;
+        }
+        .feature {
+            flex: 1;
+            min-width: 250px;
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        footer {
+            background-color: #212529;
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Добро пожаловать на мой сайт</h1>
+            <p>Создано с помощью CSGPT</p>
+        </div>
+    </header>
+    
+    <div class="container">
+        <section class="intro">
+            <h2>Это демонстрационный сайт</h2>
+            <p>Опишите в чате справа, как вы хотите изменить этот сайт или создайте совершенно новый.</p>
+        </section>
+        
+        <section class="features">
+            <div class="feature">
+                <h3>Простота</h3>
+                <p>Создавайте сайты без знания программирования с помощью AI.</p>
+            </div>
+            <div class="feature">
+                <h3>Быстро</h3>
+                <p>Получите готовый сайт за считанные минуты.</p>
+            </div>
+            <div class="feature">
+                <h3>Кастомизация</h3>
+                <p>Легко изменяйте и настраивайте каждый элемент.</p>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Мой сайт. Создано с помощью CSGPT.</p>
+        </div>
+    </footer>
+</body>
+</html>`;
+        
+        // Инициализация
+        function init() {
+            // Отображаем начальный сайт
+            updateWebsitePreview(currentWebsiteCode);
+            
+            // Добавляем обработчики событий
+            sendButton.addEventListener('click', sendMessage);
+            userInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();
+                    sendMessage();
+                }
+            });
+            
+            viewCodeBtn.addEventListener('click', toggleCodeView);
+            publishBtn.addEventListener('click', publishWebsite);
+            
+            // Обработчики для шаблонов
+            templateItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const templateType = this.getAttribute('data-template');
+                    loadTemplate(templateType);
+                });
+            });
+        }
+        
+        // Отправка сообщения
+        async function sendMessage() {
+            const message = userInput.value.trim();
+            if (!message) return;
+            
+            // Добавляем сообщение пользователя в чат
+            addMessageToChat('user', message);
+            
+            // Очищаем поле ввода
+            userInput.value = '';
+            
+            // Показываем индикатор загрузки
+            buttonText.innerHTML = '<span class="spinner"></span>';
+            sendButton.disabled = true;
+            
+            // Добавляем сообщение ассистента (пока пустое)
+            const assistantMessageElement = addMessageToChat('assistant', '', true);
+            
+            try {
+                // Добавляем сообщение пользователя в историю
+                conversationHistory.push({role: "user", content: message});
+                
+                // Отправляем запрос к API OpenAI
+                const response = await fetch('https://api.openai.com/v1/chat/completions', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${API_KEY}`
+                    },
+                    body: JSON.stringify({
+                        model: "gpt-3.5-turbo",
+                        messages: conversationHistory,
+                        temperature: 0.7,
+                        max_tokens: 2000
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Ошибка API: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                const assistantMessage = data.choices[0].message.content;
+                
+                // Обновляем сообщение ассистента
+                updateMessage(assistantMessageElement, assistantMessage);
+                
+                // Добавляем ответ ассистента в историю
+                conversationHistory.push({role: "assistant", content: assistantMessage});
+                
+                // Извлекаем код из ответа (если есть)
+                const codeMatch = assistantMessage.match(/```(?:html)?\s*([\s\S]*?)```/);
+                if (codeMatch) {
+                    const extractedCode = codeMatch[1];
+                    currentWebsiteCode = extractedCode;
+                    updateWebsitePreview(extractedCode);
+                } else if (assistantMessage.includes('<html') || assistantMessage.includes('<!DOCTYPE')) {
+                    // Если код не выделен блоками, но содержит HTML
+                    currentWebsiteCode = assistantMessage;
+                    updateWebsitePreview(assistantMessage);
+                }
+                
+            } catch (error) {
+                console.error('Ошибка:', error);
+                updateMessage(assistantMessageElement, `Извините, произошла ошибка: ${error.message}. Пожалуйста, попробуйте еще раз.`);
+            } finally {
+                // Скрываем индикатор загрузки
+                buttonText.textContent = 'Отправить';
+                sendButton.disabled = false;
+                
+                // Прокручиваем чат вниз
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+        
+        // Добавление сообщения в чат
+        function addMessageToChat(role, content, isThinking = false) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            if (isThinking) {
+                messageDiv.innerHTML = '<span class="spinner"></span> Думаю...';
+                messageDiv.id = 'thinkingMessage';
+            } else {
+                messageDiv.textContent = content;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            return messageDiv;
+        }
+        
+        // Обновление сообщения
+        function updateMessage(messageElement, newContent) {
+            messageElement.textContent = newContent;
+        }
+        
+        // Обновление предпросмотра сайта
+        function updateWebsitePreview(code) {
+            // Сохраняем код
+            currentWebsiteCode = code;
+            generatedCode.textContent = code;
+            
+            // Очищаем iframe (или div) и добавляем новый контент
+            generatedWebsite.innerHTML = '';
+            
+            // Создаем iframe для безопасного отображения сайта
+            const iframe = document.createElement('iframe');
+            iframe.style.width = '100%';
+            iframe.style.height = '500px';
+            iframe.style.border = 'none';
+            iframe.srcdoc = code;
+            
+            generatedWebsite.appendChild(iframe);
+        }
+        
+        // Переключение вида кода
+        function toggleCodeView() {
+            if (codeEditor.style.display === 'block') {
+                codeEditor.style.display = 'none';
+                viewCodeBtn.innerHTML = '<i class="fas fa-code"></i> Код';
+            } else {
+                codeEditor.style.display = 'block';
+                viewCodeBtn.innerHTML = '<i class="fas fa-eye"></i> Предпросмотр';
+            }
+        }
+        
+        // Публикация сайта
+        function publishWebsite() {
+            alert('Функция публикации сайта активирована! В реальном приложении здесь был бы процесс публикации на хостинг.');
+            
+            // В реальном приложении здесь был бы код для отправки на сервер
+            console.log('Код для публикации:', currentWebsiteCode);
+            
+            // Показываем уведомление об успехе
+            const successMsg = addMessageToChat('system', '✅ Ваш сайт готов к публикации! Вы можете скачать код или опубликовать его на нашем хостинге.');
+            setTimeout(() => {
+                successMsg.remove();
+            }, 5000);
+        }
+        
+        // Загрузка шаблона
+        function loadTemplate(templateType) {
+            let prompt = '';
+            
+            switch(templateType) {
+                case 'landing':
+                    prompt = 'Создай современный landing page для цифрового продукта или услуги. Включи хедер с навигацией, герой-секцию с призывом к действию, секцию с преимуществами, секцию с отзывами и футер. Сделай дизайн привлекательным и профессиональным.';
+                    break;
+                case 'portfolio':
+                    prompt = 'Создай портфолио для креативного профессионала (дизайнера, фотографа, разработчика). Включи галерею работ, информацию об авторе, контактную форму. Сделай дизайн минималистичным и элегантным.';
+                    break;
+                case 'blog':
+                    prompt = 'Создай блог с боковой панелью, секцией последних постов, категориями и футером. Дизайн должен быть читаемым и удобным для пользователя.';
+                    break;
+                case 'business':
+                    prompt = 'Создай корпоративный сайт для компании. Включи разделы: О нас, Услуги/Продукты, Команда, Контакты. Дизайн должен быть профессиональным и вызывающим доверие.';
+                    break;
+            }
+            
+            // Устанавливаем промпт в поле ввода
+            userInput.value = prompt;
+            
+            // Прокручиваем к полю ввода
+            userInput.focus();
+            
+            // Добавляем сообщение в чат о выборе шаблона
+            addMessageToChat('system', `Выбран шаблон: ${templateType}. Нажмите "Отправить" для создания сайта.`);
+        }
+        
+        // Инициализация при загрузке страницы
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
